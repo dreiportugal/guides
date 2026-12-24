@@ -2,6 +2,11 @@
 
 Project-specific guidance for AI coding agents.
 
+## Git
+
+- Commit and push after every finished feature, once `npm test` and `npm run build` pass.
+- Do not add a Claude co-author line to commits.
+
 <!-- ASTRYX:START -->
 Astryx v0.7.34 · 180 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
