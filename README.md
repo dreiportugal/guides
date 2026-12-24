@@ -1,4 +1,4 @@
-# My library
+# My tools and library
 
 Prompts, checklists and notes to copy into any project. Built with React and [Astryx](https://astryx.atmeta.com).
 
