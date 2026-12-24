@@ -5,9 +5,14 @@
 
 import {libraryTheme as _astryxTheme0} from "./themes/library/library.js";
 import "./themes/library/library.css";
+import "./themes/library/library.fonts.css";
 
 export const themes = {
   "library": _astryxTheme0,
 };
 
 export const defaultThemeSlug = "library";
+
+export const themeModes = {
+  "library": "light",
+};

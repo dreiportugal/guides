@@ -20,7 +20,7 @@ order: 3
 The text to copy goes here.
 ```
 
-A new folder becomes a new shelf. To choose its name, description and place, add it to `SHELVES` in `src/content.ts`.
+A new folder becomes a new shelf. To choose its name, description and place, add it to `SHELVES` in `src/content.ts`. Its icon goes in `src/Shelf.tsx` and its color in `src/themes/library/libraryTheme.ts`.
 
 Then run `npm run build` and refresh `dist/index.html`.
 
@@ -33,6 +33,6 @@ Then run `npm run build` and refresh `dist/index.html`.
 | `npm run build` | Check the code and update `dist/index.html` |
 | `npm test` | Check the library files and the copy and search logic |
 
-After changing colors in `src/themes/library/libraryTheme.ts`, run `npx astryx theme build src/themes/library/libraryTheme.ts`.
+After changing colors or fonts in `src/themes/library/libraryTheme.ts`, run `npx astryx theme build src/themes/library/libraryTheme.ts`.
 
 `archive/checklists-v1.html` is the first version of this app.

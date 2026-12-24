@@ -15,10 +15,12 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {useToast} from '@astryxdesign/core/Toast';
+import {BooksIcon, DownloadSimpleIcon, HouseIcon} from '@phosphor-icons/react';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import {copyToClipboard, saveFile, useRoute, useSavedText} from './browser';
 import {buildShelves, copyMany, copyText, searchEntries, type Entry, type Shelf} from './content';
+import {Bookshelf, Cover, ShelfIcon} from './Shelf';
 
 const files = import.meta.glob<string>('/library/*/*.md', {
   eager: true,
@@ -27,7 +29,14 @@ const files = import.meta.glob<string>('/library/*/*.md', {
 });
 const shelves = buildShelves(files);
 const allEntries = shelves.flatMap(shelf => shelf.entries);
+const APP_NAME = 'My tools and library';
 const guide = allEntries.find(entry => entry.slug === 'master-guide');
+
+const saveIcon = <DownloadSimpleIcon size={16} weight="bold" aria-hidden />;
+const HOME_ICON = {
+  '--cloth': 'var(--color-accent-muted)',
+  '--ink': 'var(--color-accent)',
+} as React.CSSProperties;
 
 const idOf = (entry: Entry) => `${entry.shelf}/${entry.slug}`;
 const linkTo = (entry: Entry) => `#/${idOf(entry)}`;
@@ -47,7 +56,7 @@ export function App() {
   const pageTitle = notFound ? 'Page not found' : (entry?.title ?? shelf?.name);
 
   useEffect(() => {
-    document.title = pageTitle ? `${pageTitle} | My library` : 'My library';
+    document.title = pageTitle ? `${pageTitle} | ${APP_NAME}` : APP_NAME;
   }, [pageTitle]);
 
   // After moving to another page, start reading from its heading.
@@ -119,14 +128,7 @@ export function App() {
   } else if (shelf && entry) {
     page = (
       <VStack gap={6} as="article">
-        <VStack gap={3}>
-          <Link hasUnderline href={`#/${shelf.id}`}>{shelf.name}</Link>
-          <Heading level={1} ref={headingRef} textWrap="balance">
-            {entry.title}
-          </Heading>
-          <Text color="secondary" as="p">
-            {entry.summary}
-          </Text>
+        <Cover shelf={shelf} title={entry.title} about={entry.summary} headingRef={headingRef} isEntry>
           <HStack gap={2} wrap="wrap">
             <Button
               label="Copy"
@@ -136,24 +138,38 @@ export function App() {
             />
             <Button
               label="Save as file"
+              icon={saveIcon}
               onClick={() => saveFile(`${entry.slug}.md`, copyText(entry, project))}
             />
           </HStack>
-        </VStack>
+        </Cover>
         {/* The page already shows the title, so skip a first "# Title" line. */}
         <Markdown contentWidth="100%">{copyText(entry, project).replace(/^# .*\n+/, '')}</Markdown>
       </VStack>
     );
   } else if (shelf) {
-    page = <ShelfView shelf={shelf} level={1} headingRef={headingRef} {...listProps} />;
+    page = (
+      <Cover shelf={shelf} title={shelf.name} about={shelf.about} headingRef={headingRef}>
+        <EntryList entries={shelf.entries} {...listProps} />
+      </Cover>
+    );
   } else {
     page = (
       <VStack gap={8}>
+        <VStack gap={2}>
+          <Heading level={1} ref={headingRef}>
+            {APP_NAME}
+          </Heading>
+          <Text color="secondary" as="p">
+            {allEntries.length} notes on {shelves.length} shelves. Pull out a book to open it.
+          </Text>
+          <Bookshelf shelves={shelves} />
+        </VStack>
         {guide && (
           <Section variant="muted" padding={6}>
             <VStack gap={4}>
               <VStack gap={1}>
-                <Heading level={1} ref={headingRef}>
+                <Heading level={2}>
                   Start a new app
                 </Heading>
                 <Text color="secondary" as="p">
@@ -189,7 +205,7 @@ export function App() {
           </Section>
         )}
         {shelves.map(s => (
-          <ShelfView key={s.id} shelf={s} level={2} {...listProps} />
+          <ShelfView key={s.id} shelf={s} {...listProps} />
         ))}
       </VStack>
     );
@@ -198,13 +214,27 @@ export function App() {
   return (
     <AppShell
       sideNav={
-        <SideNav header={<SideNavHeading heading="My library" headingHref="#/" />}>
+        <SideNav
+          resizable={{defaultWidth: 304, minWidth: 260, maxWidth: 400}}
+          header={<SideNavHeading
+              heading={APP_NAME}
+              headingHref="#/"
+              icon={<BooksIcon size={28} weight="duotone" color="var(--color-accent)" aria-hidden />}
+            />}>
           <SideNavSection title="Shelves" isHeaderHidden>
-            <SideNavItem label="Everything" href="#/" isSelected={!shelfId && !results} />
+            <SideNavItem
+              label="Everything"
+              icon={
+                <HStack className="shelf-icon" style={HOME_ICON} hAlign="center" vAlign="center">
+                  <HouseIcon size={18} weight="duotone" aria-hidden />
+                </HStack>
+              }
+              href="#/" isSelected={!shelfId && !results} />
             {shelves.map(s => (
               <SideNavItem
                 key={s.id}
                 label={s.name}
+                icon={<ShelfIcon id={s.id} />}
                 href={`#/${s.id}`}
                 isSelected={s.id === shelfId && !results}
                 endContent={
@@ -248,6 +278,7 @@ export function App() {
                 <Button
                   label="Copy together"
                   variant="primary"
+                  icon={<Icon icon="copy" size="sm" />}
                   onClick={() =>
                     copy(
                       copyMany(pickedEntries, project),
@@ -257,6 +288,7 @@ export function App() {
                 />
                 <Button
                   label="Save as file"
+                  icon={saveIcon}
                   onClick={() => saveFile('my-guide.md', copyMany(pickedEntries, project))}
                 />
                 <Button label="Clear" variant="ghost" onClick={() => setPicked([])} />
@@ -275,22 +307,18 @@ type ListProps = {
   onCopy: (entry: Entry) => void;
 };
 
-function ShelfView({
-  shelf,
-  level,
-  headingRef,
-  ...listProps
-}: {shelf: Shelf; level: 1 | 2; headingRef?: React.Ref<HTMLHeadingElement>} & ListProps) {
+function ShelfView({shelf, ...listProps}: {shelf: Shelf} & ListProps) {
   return (
     <VStack gap={2} as="section">
-      <VStack gap={0.5}>
-        <Heading level={level} ref={headingRef}>
-          {shelf.name}
-        </Heading>
-        <Text color="secondary" as="p">
-          {shelf.about}
-        </Text>
-      </VStack>
+      <HStack gap={3} vAlign="center">
+        <ShelfIcon id={shelf.id} size="lg" />
+        <VStack gap={0.5}>
+          <Heading level={2}>{shelf.name}</Heading>
+          <Text color="secondary" as="p">
+            {shelf.about}
+          </Text>
+        </VStack>
+      </HStack>
       <EntryList entries={shelf.entries} {...listProps} />
     </VStack>
   );

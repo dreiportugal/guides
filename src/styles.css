@@ -3,3 +3,98 @@
 ::view-transition-new(root) {
   animation-duration: var(--duration-fast, 175ms);
 }
+
+/* The bookshelf */
+.bookshelf {
+  gap: 3px;
+  padding: var(--spacing-5) var(--spacing-2) 0;
+  border-bottom: 10px solid var(--shelf-plank);
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* On a phone the cut-off book shows that there is more to scroll. */
+  scrollbar-width: none;
+}
+.bookshelf .spine {
+  flex: 1 0 3rem;
+  display: block;
+  height: calc(16.5rem + var(--tall) * 0.7rem);
+  /* The lower edge stays behind the plank when a book is pulled up. */
+  margin-bottom: -0.75rem;
+  padding: var(--spacing-4) 0 1.75rem;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.16), transparent 18% 86%, rgb(0 0 0 / 0.12)) var(--cloth);
+  color: var(--ink);
+  border-radius: 4px 4px 0 0;
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+/* Link wraps its content in one element. */
+.bookshelf .spine > :only-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.bookshelf .spine svg {
+  flex: none;
+}
+.bookshelf .spine:hover,
+.bookshelf .spine:focus-visible {
+  transform: translateY(-0.7rem);
+  text-decoration: none;
+}
+.bookshelf .spine:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+.bookshelf .spine-title {
+  writing-mode: vertical-rl;
+  font-family: var(--font-family-heading);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Once, when the page opens: the books are put on the shelf. */
+@media (prefers-reduced-motion: no-preference) {
+  .bookshelf .spine {
+    animation: shelve 420ms var(--ease-entrance) backwards;
+    animation-delay: calc(var(--i) * 28ms);
+  }
+}
+@keyframes shelve {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+.shelf-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--cloth);
+  color: var(--ink);
+  border-radius: 3px 6px 6px 3px;
+}
+.shelf-icon-lg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.cover {
+  padding: var(--spacing-6);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.2) 0 0.75rem, transparent 0.75rem) var(--cloth);
+  padding-inline-start: calc(var(--spacing-6) + 0.75rem);
+  color: var(--ink);
+  border-radius: 4px 14px 14px 4px;
+}
+.cover-icon {
+  flex: none;
+  opacity: 0.9;
+}
+@media (max-width: 40rem) {
+  .cover-icon {
+    display: none;
+  }
+}

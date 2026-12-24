@@ -1,4 +1,3 @@
-import '@astryxdesign/theme-neutral/fonts.css';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import './styles.css';
@@ -13,7 +12,7 @@ import {defaultThemeSlug, themes} from './astryx-themes';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme theme={themes[defaultThemeSlug]}>
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
       <LayerProvider toast={{position: 'topEnd'}}>
         <App />
       </LayerProvider>
