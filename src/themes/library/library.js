@@ -93,9 +93,9 @@ export const libraryTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "\"Atkinson Hyperlegible Next\", Verdana, sans-serif",
-    "--font-family-heading": "Besley, Rockwell, Georgia, serif",
-    "--font-family-code": "\"Atkinson Hyperlegible Mono\", Consolas, monospace",
+    "--font-family-body": "Geist, system-ui, sans-serif",
+    "--font-family-heading": "Geist, system-ui, sans-serif",
+    "--font-family-code": "\"Geist Mono\", Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
     "--color-syntax-comment": "light-dark(#525252, #b9b9b9)",
@@ -674,16 +674,16 @@ export const libraryTheme = {
         "ratio": 1.22
       },
       "body": {
-        "family": "Atkinson Hyperlegible Next",
-        "fallbacks": "Verdana, sans-serif"
+        "family": "Geist",
+        "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Besley",
-        "fallbacks": "Rockwell, Georgia, serif",
+        "family": "Geist",
+        "fallbacks": "system-ui, sans-serif",
         "weight": "700"
       },
       "code": {
-        "family": "Atkinson Hyperlegible Mono",
+        "family": "Geist Mono",
         "fallbacks": "Consolas, monospace"
       }
     },

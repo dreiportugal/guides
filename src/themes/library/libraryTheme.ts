@@ -12,9 +12,9 @@ export const libraryTheme = defineTheme({
   icons: libraryIcons,
   typography: {
     scale: {base: 16, ratio: 1.22},
-    body: {family: 'Atkinson Hyperlegible Next', fallbacks: 'Verdana, sans-serif'},
-    heading: {family: 'Besley', fallbacks: 'Rockwell, Georgia, serif', weight: '700'},
-    code: {family: 'Atkinson Hyperlegible Mono', fallbacks: 'Consolas, monospace'},
+    body: {family: 'Geist', fallbacks: 'system-ui, sans-serif'},
+    heading: {family: 'Geist', fallbacks: 'system-ui, sans-serif', weight: '700'},
+    code: {family: 'Geist Mono', fallbacks: 'Consolas, monospace'},
   },
   tokens: {
     '--color-accent': '#1f5f4a',
