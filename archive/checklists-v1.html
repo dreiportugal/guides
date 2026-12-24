@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My app checklists</title>
+<meta name="description" content="Checklists to copy into any new website, app or API project.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b5cad'/%3E%3Cpath d='M7 17l6 6L25 9' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --desk: #d5dfe5;
+    --sheet: #ffffff;
+    --ink: #14242f;
+    --soft: #465967;
+    --line: #c3d0d8;
+    --action: #ffc928;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font: 1rem/1.5 Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", sans-serif;
+  }
+  .page {
+    display: grid;
+    grid-template-columns: 19rem minmax(0, 1fr);
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .picker { position: sticky; top: 1.5rem; align-self: start; }
+  h1 { margin: 0 1.5rem .75rem 0; font-size: 2.5rem; line-height: 1.02; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+  .picker > p { margin: 0 1.5rem 1.5rem 0; color: var(--soft); }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0 0 .5rem; font-weight: 600; }
+
+  /* Index tabs: a chosen tab slides out to meet the sheet. */
+  .tab {
+    display: flex; align-items: center; gap: .65rem;
+    margin: 0 1.25rem 3px 0; padding: .55rem .8rem;
+    border-radius: 5px 0 0 5px;
+    background: var(--c); color: #fff;
+    cursor: pointer;
+    transition: margin .15s ease-out;
+  }
+  .tab:has(:checked) { margin-right: 0; }
+  .tab:not(:has(:checked)) { background: #edf2f5; color: var(--ink); box-shadow: inset 6px 0 var(--c); padding-left: 1.1rem; }
+  .tab:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; position: relative; }
+  .tab input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--ink); }
+  .tab span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .sheet { background: var(--sheet); min-height: 34rem; }
+  .bar {
+    position: sticky; top: 0; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+    padding: 1rem 1.5rem; background: var(--ink); color: #fff;
+  }
+  #status { flex: 1 1 11rem; margin: 0; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    padding: .5rem .9rem; border-radius: 4px;
+    border: 1px solid #8fa3b1; background: transparent; color: inherit;
+  }
+  .bar button:hover:not(:disabled) { background: #2b4252; }
+  .bar #ai { background: var(--action); border-color: var(--action); color: var(--ink); }
+  .bar #ai:hover:not(:disabled) { background: #ffdb70; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+
+  section header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .7rem 1.5rem; background: var(--c); color: #fff;
+  }
+  h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+  section header button { border-color: #fff; white-space: nowrap; }
+  section header button:hover { background: #fff; color: var(--ink); }
+  ol { list-style: none; margin: 0; padding: .4rem 1.5rem 1.6rem; }
+  li {
+    display: grid; grid-template-columns: 1.8rem minmax(0, 5fr) minmax(0, 7fr) auto;
+    gap: .25rem 1rem; align-items: baseline;
+    padding: .7rem 0; border-bottom: 1px solid var(--line);
+  }
+  li:last-child { border-bottom: 0; }
+  .n { color: var(--c); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .what { font-weight: 600; }
+  .done { color: var(--soft); }
+  li button { padding: .15rem .6rem; font-size: .9rem; border-color: var(--line); }
+  li button:hover { border-color: var(--ink); }
+  li button:focus-visible { outline-color: var(--ink); }
+  .empty { padding: 3rem 1.5rem; margin: 0; }
+
+  @media (max-width: 860px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 0 0; }
+    .picker { position: static; padding: 0 1rem 1.25rem; }
+    fieldset { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab, .tab:has(:checked) { margin: 0; border-radius: 4px; }
+    .bar, section header, ol { padding-left: 1rem; padding-right: 1rem; }
+    .bar button { flex: 1 1 auto; }
+    #status { flex-basis: 100%; }
+    li { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .25rem .6rem; }
+    .done { grid-column: 2 / -1; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="picker">
+    <h1>My app checklists</h1>
+    <p>Choose what you’re building, then copy the list into your project.</p>
+    <fieldset id="tabs"><legend>What are you building?</legend></fieldset>
+  </div>
+  <main class="sheet">
+    <div class="bar">
+      <p id="status" role="status"></p>
+      <button id="ai" type="button">Copy for AI</button>
+      <button id="copy" type="button">Copy checklist</button>
+      <button id="save" type="button">Save CHECKLIST.md</button>
+    </div>
+    <div id="lists"></div>
+  </main>
+</div>
+
+<script>
+// Your checklists. Edit them here, save, and refresh the page.
+//
+// Add an item:  ["What to do", "How you know it's done"],
+// Add a list:   copy a whole { ... } block and give it a new id, name and color.
+//               Use a dark color, because the text on top of it is white.
+
+window.CHECKLISTS = [
+  {
+    id: "website",
+    name: "Website",
+    color: "#0b5cad",
+    items: [
+      ["No secret keys in the frontend", "Keys live only on the server. Nothing secret appears in the browser's page source or network tab."],
+      ["Always on HTTPS", "Typing the http:// address redirects to https://."],
+      ["Validate every form", "The server rejects bad input too, not only the browser."],
+      ["Add spam protection", "Public forms have a rate limit plus a honeypot field or a CAPTCHA."],
+      ["Add a privacy policy", "It says what data you collect, why, and who receives it. Linked in the footer."],
+      ["Add a terms page", "Linked in the footer and at sign-up."],
+      ["Add analytics", "You can see visits and your main action, such as sign-ups or messages sent."],
+      ["Add a cookie banner if you need one", "Non-essential cookies wait for consent, and rejecting is as easy as accepting."],
+      ["Clear title and description for Google", "Every page has its own title and description that say what the page offers."],
+      ["Social preview image", "A 1200 × 630 image shows up when you share the link in a chat."],
+      ["Favicon", "Your icon shows in the browser tab and on a phone's home screen."],
+      ["Sitemap and robots.txt", "/sitemap.xml lists your public pages and /robots.txt links to it."],
+      ["No-index private pages only", "Staging, admin and thank-you pages have noindex. Public pages do not."],
+      ["Alt text on every image", "Useful images are described. Decorative ones have an empty alt."],
+      ["Compress images", "Images are WebP or AVIF and no larger than the size they are shown at."],
+      ["Load fast", "On mobile, the main content appears within 2.5 seconds in PageSpeed Insights."],
+      ["Clear text contrast", "Body text has at least 4.5:1 contrast with its background."],
+      ["Test on mobile", "Checked on a real phone: no sideways scrolling, and buttons are easy to tap."],
+      ["Custom 404 page", "A wrong address shows your own page with a link home, and returns status 404."],
+      ["Test every link", "A link checker finds no broken links, and every button does something."],
+      ["One clear call to action", "A new visitor can tell what to do next without scrolling."],
+    ],
+  },
+  {
+    id: "mobile",
+    name: "Mobile app",
+    color: "#7a3fa0",
+    items: [
+      ["No secret keys in the app", "Secrets stay on your server. Anyone can unpack an app and read what is inside."],
+      ["Store login tokens safely", "Tokens are in the iOS Keychain or Android Keystore, not plain storage."],
+      ["Ask for permissions only when needed", "Each request appears when the feature is used, and the app still works if refused."],
+      ["Handle no internet", "Airplane mode shows a clear message or saved data, never a blank screen."],
+      ["Let people delete their account", "Deletion works inside the app. Both stores require it if you offer sign-up."],
+      ["Privacy policy and data forms", "The policy is linked in the app, and the Apple and Google data forms match what you collect."],
+      ["Test on real phones", "Checked on a small phone, a large phone, and at least one older device."],
+      ["Respect notches and the keyboard", "Nothing is hidden behind the notch, the home bar or the open keyboard."],
+      ["Support large text and screen readers", "Screens work with the largest font size, VoiceOver and TalkBack."],
+      ["Back button and gestures work", "Android back and iOS swipe go where people expect."],
+      ["Notifications people want", "You ask after showing the benefit, and tapping one opens the right screen."],
+      ["Links open the app", "Shared links open the right screen, or the website if the app is not installed."],
+      ["Crash reporting", "A test crash shows up in your dashboard with a readable stack trace."],
+      ["Way to force an update", "You can tell very old versions to update when the server changes."],
+      ["App icon and splash screen", "Both look sharp on iOS and Android, in light and dark mode."],
+      ["Store page ready", "Name, description, screenshots, age rating and support link are filled in."],
+      ["Beta test before release", "Real people tried it through TestFlight and Google Play testing."],
+      ["Back up signing keys", "Signing keys are stored somewhere safe and are not in the code repository."],
+      ["Give reviewers a login", "The review notes include a working demo account."],
+    ],
+  },
+  {
+    id: "desktop",
+    name: "Desktop app",
+    color: "#9a4a00",
+    items: [
+      ["Sign the app", "Windows and macOS builds are signed, and the macOS build is notarized."],
+      ["Test a clean install", "It installs and opens on a computer that has never had your developer tools."],
+      ["Test uninstall", "Uninstalling removes the app, and you decided what happens to user data."],
+      ["Automatic updates", "An old version updates itself to the new one, and checks the update is signed."],
+      ["No secret keys in the app", "Secrets stay on your server or in the system's credential store."],
+      ["Lock down web content", "In Electron: context isolation and sandbox on, Node integration off for pages."],
+      ["Save files in the right place", "Settings and data go in the system's app data folder, not the install folder."],
+      ["Never lose work", "Closing or crashing mid-edit does not lose the user's changes."],
+      ["Run without admin rights", "Everyday use never asks for an administrator password."],
+      ["Keyboard shortcuts", "Copy, paste, undo, save and close use the usual keys on each system."],
+      ["Remember the window", "Size and position come back, even after a monitor is unplugged."],
+      ["Sharp on every screen", "Looks right at 100%, 150% and 200% scaling, and in dark mode."],
+      ["Works offline", "It opens without internet and explains which features need it."],
+      ["Reasonable speed and memory", "It opens in a few seconds and does not use the processor while idle."],
+      ["Crash reports and logs", "Users can find the logs, and crashes reach you with their consent."],
+      ["App icon in every size", "It looks sharp in the taskbar, dock, installer and file list."],
+      ["Clear download page", "It states the supported systems and the version, and picks the right file."],
+    ],
+  },
+  {
+    id: "backend",
+    name: "Backend and API",
+    color: "#1d6b45",
+    items: [
+      ["Check permission on every request", "User A cannot open user B's data by changing an ID in the address."],
+      ["Validate all input", "Unknown fields, wrong types and oversized requests are rejected."],
+      ["Keep secrets out of the code", "Secrets come from environment variables, and none are in the git history."],
+      ["Hash passwords", "Passwords use Argon2id or bcrypt, or a login provider handles them."],
+      ["Use safe database queries", "Queries use parameters. User text is never joined into SQL."],
+      ["Limit requests", "Login, sign-up, password reset and expensive routes have rate limits."],
+      ["Restrict CORS", "Only your own sites can call the API with a user's login."],
+      ["Hide error details", "Users see a simple message. The full error goes to your logs."],
+      ["Test a backup restore", "Backups run automatically, and you have restored one successfully."],
+      ["Index common queries", "Your slowest queries use an index, and long lists have pages."],
+      ["Safe retries", "Repeating a payment or webhook does not run it twice."],
+      ["Set timeouts", "Every call to another service has a timeout and a plan for failure."],
+      ["Logs without private data", "Logs show what happened, without passwords, tokens or card details."],
+      ["Health check and alerts", "You get a message when the service is down or errors rise."],
+      ["Reversible deploys", "You can go back to the last version in a few minutes."],
+      ["Write down the API", "Every route lists its inputs, outputs and errors."],
+    ],
+  },
+  {
+    id: "extension",
+    name: "Browser extension",
+    color: "#a3263f",
+    items: [
+      ["Ask for the fewest permissions", "Each permission is used, and site access covers only the sites you need."],
+      ["Use Manifest V3", "The manifest says version 3, and no code is loaded from the internet."],
+      ["No secret keys in the extension", "Secrets stay on your server. Anyone can read an extension's files."],
+      ["Do not trust web pages", "Page content and messages are checked before use, and never inserted as raw HTML."],
+      ["Do not break websites", "Your styles do not leak into the page, and popular sites still work."],
+      ["Survive a sleeping background script", "State is saved to extension storage, not kept only in memory."],
+      ["Test an update", "Updating from the previous version keeps the user's settings."],
+      ["Test each browser", "Checked in Chrome, Edge and Firefox, if you support them."],
+      ["Explain the first step", "After installing, people know where to click."],
+      ["Privacy policy and data form", "The store's data form matches what the extension really does."],
+      ["Store page ready", "Icon, screenshots, one clear purpose, and a reason for each permission."],
+    ],
+  },
+  {
+    id: "ai",
+    name: "AI features",
+    color: "#075f6b",
+    items: [
+      ["Call the AI from your server", "The API key never reaches the browser or the app."],
+      ["Limit spending", "There is a limit per user, a monthly cap and an alert before you reach it."],
+      ["Do not trust the AI's output", "Output is checked before it is shown as HTML, saved or run."],
+      ["Expect prompt injection", "Text from users, files or websites cannot unlock data or actions."],
+      ["Confirm risky actions", "A person approves before the AI sends, buys or deletes anything."],
+      ["Say that it is AI", "People know they are talking to AI and that it can be wrong."],
+      ["Protect private data", "You send only what is needed, and the privacy policy names the provider."],
+      ["Handle slow or failed answers", "Text streams in, can be stopped, and has a retry button."],
+      ["Keep a set of test questions", "You rerun the same examples whenever the prompt or model changes."],
+      ["Let people report bad answers", "Reports reach you with enough detail to fix the problem."],
+    ],
+  },
+  {
+    id: "store",
+    name: "Online store",
+    color: "#80590a",
+    items: [
+      ["Use a payment provider", "Card details go straight to the provider and never touch your server."],
+      ["Calculate prices on the server", "Changing the price in the browser does not change what is charged."],
+      ["Confirm payment by webhook", "Orders are marked paid only after a verified message from the provider."],
+      ["Test failed payments", "Declined cards, closed tabs and double clicks all end correctly."],
+      ["Show the full cost early", "Tax and delivery are visible before the last step."],
+      ["Allow guest checkout", "People can buy without creating an account."],
+      ["Do not oversell", "Two people cannot buy the last item at the same time."],
+      ["Send receipts", "An order email arrives, and it does not land in spam."],
+      ["Refund and delivery pages", "Both are easy to find before paying."],
+      ["Test a real order", "You bought something with a real card, then refunded it."],
+      ["Easy cancellation", "Subscriptions can be cancelled online without contacting you."],
+    ],
+  },
+  {
+    id: "launch",
+    name: "Any project: launch day",
+    color: "#3f4c5c",
+    items: [
+      ["Code is backed up", "Everything is pushed to a private or public repository, without secrets."],
+      ["Two-step login on important accounts", "Domain, hosting, code, email and store accounts all have it."],
+      ["Domain renews automatically", "Auto-renew is on and the payment card is valid."],
+      ["Update dependencies", "The security audit shows no serious problems."],
+      ["Remove test data", "No placeholder text, test accounts or debug screens remain."],
+      ["Try it as a new user", "Someone else finished the main task without your help."],
+      ["Use only the keyboard", "Every action can be reached, and you can see where you are."],
+      ["Check empty, loading and error states", "Each one tells people what is happening and what to do."],
+      ["Error tracking works", "A test error from the live version reached you."],
+      ["Add a way to contact you", "A test message arrived in an inbox you read."],
+      ["Check licenses", "You are allowed to use every font, image, icon and library."],
+      ["Write a short README", "You could set the project up again in a year by following it."],
+      ["Know how to undo the launch", "The steps to go back are written down and tried once."],
+    ],
+  },
+];
+</script>
+
+<script>
+  const all = window.CHECKLISTS ?? [];
+  const $ = (id) => document.getElementById(id);
+  const KEY = "my-app-checklists";
+
+  let chosen = new Set(["website"]);
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(saved)) chosen = new Set(saved);
+  } catch {}
+
+  const picked = () => all.filter((list) => chosen.has(list.id));
+  const line = ([what, done]) => `- [ ] **${what}**: ${done}`;
+  const toMarkdown = (lists) =>
+    lists.map((l) => `## ${l.name}\n\n${l.items.map(line).join("\n")}`).join("\n\n") + "\n";
+  const toPrompt = (lists) =>
+`Check this project against the checklist below.
+
+1. Look at the real code and settings for every item. Do not guess.
+2. Tell me which items are done, missing, or do not apply, with the file that proves it.
+3. Fix the missing items you can fix in the code, starting with security.
+4. Ask me before you add a paid service, delete anything, or write legal text for me.
+5. Finish with a list of what I need to do or test myself.
+
+${toMarkdown(lists)}`;
+
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
+  async function copy(text, message) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      // Some browsers block the clipboard API on files opened from disk.
+      const focused = document.activeElement;
+      const box = el("textarea", { value: text });
+      box.style.cssText = "position:fixed;top:0;opacity:0";
+      document.body.append(box);
+      box.select();
+      ok = document.execCommand("copy");
+      box.remove();
+      focused?.focus();
+    }
+    say(ok ? message : "Your browser blocked copying. Use Save CHECKLIST.md instead.");
+  }
+
+  let timer;
+  function say(message) {
+    $("status").textContent = message;
+    clearTimeout(timer);
+    timer = setTimeout(showCount, 4000);
+  }
+  function showCount() {
+    clearTimeout(timer);
+    const n = picked().reduce((sum, l) => sum + l.items.length, 0);
+    $("status").textContent = n ? `${n} items selected` : "Nothing selected";
+  }
+
+  function render() {
+    const lists = picked();
+    $("lists").replaceChildren(
+      ...lists.map((list) => {
+        const copyList = el("button", { type: "button", textContent: "Copy this list" });
+        copyList.setAttribute("aria-label", `Copy the ${list.name} list`);
+        copyList.onclick = () => copy(toMarkdown([list]), `Copied: ${list.name}`);
+        const items = list.items.map((item, i) => {
+          const button = el("button", { type: "button", textContent: "Copy" });
+          button.setAttribute("aria-label", `Copy: ${item[0]}`);
+          button.onclick = () => copy(line(item), `Copied: ${item[0]}`);
+          return el("li", {},
+            el("span", { className: "n", textContent: i + 1 }),
+            el("span", { className: "what", textContent: item[0] }),
+            el("span", { className: "done", textContent: item[1] }),
+            button);
+        });
+        const section = el("section", {},
+          el("header", {}, el("h2", { textContent: list.name }), copyList),
+          el("ol", {}, ...items));
+        section.style.setProperty("--c", list.color);
+        return section;
+      }),
+    );
+    if (!lists.length) {
+      $("lists").append(el("p", { className: "empty", textContent: "Choose at least one type of project to see its checklist." }));
+    }
+    for (const id of ["ai", "copy", "save"]) $(id).disabled = !lists.length;
+    showCount();
+  }
+
+  for (const list of all) {
+    const box = el("input", { type: "checkbox", checked: chosen.has(list.id) });
+    box.onchange = () => {
+      box.checked ? chosen.add(list.id) : chosen.delete(list.id);
+      try { localStorage.setItem(KEY, JSON.stringify([...chosen])); } catch {}
+      render();
+    };
+    const tab = el("label", { className: "tab" }, box,
+      el("span", { textContent: list.name }),
+      el("span", { textContent: list.items.length }));
+    tab.style.setProperty("--c", list.color);
+    $("tabs").append(tab);
+  }
+
+  $("ai").onclick = () => copy(toPrompt(picked()), "Copied. Paste it into your AI tool.");
+  $("copy").onclick = () => copy(toMarkdown(picked()), "Checklist copied");
+  $("save").onclick = () => {
+    const url = URL.createObjectURL(new Blob([`# Checklist\n\n${toMarkdown(picked())}`], { type: "text/markdown" }));
+    el("a", { href: url, download: "CHECKLIST.md" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say("Saved to your downloads");
+  };
+
+  render();
+</script>
+</body>
+</html>

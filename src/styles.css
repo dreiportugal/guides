@@ -1,0 +1,5 @@
+/* Page changes: a quick cross-fade. browser.ts skips it when reduced motion is on. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-fast, 175ms);
+}
